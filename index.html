@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>iBox Gianyar — Sales &amp; Performance Dashboard</title>
+  <meta name="description" content="Dashboard monitoring penjualan harian dan performa operasional khusus iBox Gianyar (X162)." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23101b1d'/%3E%3Cpath fill='%23ffffff' d='M16.5 12.1c0-1.8 1.5-2.7 1.6-2.8-.9-1.3-2.2-1.5-2.7-1.5-1.2-.1-2.3.7-2.9.7-.6 0-1.5-.7-2.5-.7-1.3 0-2.5.8-3.2 1.9-1.4 2.3-.3 5.7 1 7.6.7.9 1.4 1.9 2.4 1.9 1 0 1.4-.6 2.5-.6 1.2 0 1.5.6 2.6.6 1.1 0 1.7-.9 2.3-1.9.7-1.1 1-2.1 1-2.2-.1 0-2.1-.8-2.1-3zM14.8 6.6c.5-.6.8-1.4.7-2.2-.7 0-1.6.5-2.1 1.1-.5.5-.9 1.3-.8 2.1.8.1 1.7-.4 2.2-1z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261229au" />
+  <script>
+    // Default clean mint-pastel light theme matching reference; user toggle persisted
+    (function () {
+      try {
+        var saved = localStorage.getItem("ibox_gyr_theme_v2");
+        var theme = saved === "dark" || saved === "light" ? saved : "light";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (_) {}
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <section id="login-view" class="login-shell" aria-label="Halaman Login iBox Gianyar">
+    <div class="login-frame">
+      <aside class="login-visual" aria-label="Ilustrasi iBox Gianyar">
+        <div class="login-visual-glow"></div>
+        <div class="login-orbit orbit-one"></div>
+        <div class="login-orbit orbit-two"></div>
+        <span class="login-dot dot-one"></span>
+        <span class="login-dot dot-two"></span>
+        <span class="login-dot dot-three"></span>
+        <div class="login-visual-copy" aria-hidden="true"></div>
+        <div class="login-visual-footer">
+          <span class="status-dot ok"></span>
+        </div>
+      </aside>
+      <div class="login-card">
+        <div class="login-top-row">
+          <div class="login-brand">
+            <div>
+              <h1 class="login-title">iBox Gianyar</h1>
+              <p class="login-subtitle">Cockpit · Store X162</p>
+            </div>
+          </div>
+          <button type="button" class="icon-pill-btn theme-toggle-btn" aria-label="Ganti tema gelap atau terang" title="Tema Gelap / Terang">
+            <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+        </div>
+
+        <p class="login-lead">Masuk untuk memantau performa penjualan harian, ranking ERO, dan laporan operasional resmi.</p>
+
+        <form id="login-form" class="login-form" novalidate>
+          <div class="field-group">
+            <label for="login-username">Username</label>
+            <input id="login-username" name="username" type="text" autocomplete="username" placeholder="Masukkan username" required />
+          </div>
+
+          <div class="field-group">
+            <label for="login-password">Password</label>
+            <div class="password-wrap">
+              <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required />
+              <button type="button" id="toggle-password-btn" class="icon-btn" aria-label="Tampilkan atau sembunyikan password">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="login-error" class="alert alert-error hidden" role="alert"></div>
+
+          <button type="submit" id="login-submit-btn" class="btn btn-login btn-block">
+            <span class="btn-label">Masuk ke Dashboard</span>
+          </button>
+        </form>
+
+        <div class="login-footer">
+          <button type="button" id="open-api-config-btn" class="link-btn endpoint-config-icon" aria-label="Konfigurasi Endpoint API" title="Konfigurasi Endpoint API">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06A2 2 0 1 1 7.04 4.29l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09A1.65 1.65 0 0 0 19.4 15Z"/></svg>
+          </button>
+          <span class="muted-text"></span>
+        </div>
+      </div>
+
+      <div class="login-accent-strip" aria-hidden="true">
+        <span style="background:var(--pastel-pink);"></span>
+        <span style="background:var(--pastel-teal);"></span>
+        <span style="background:var(--pastel-lime);"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- API CONFIG MODAL -->
+  <div id="api-config-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="api-config-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="api-config-title">Konfigurasi Endpoint API</h2>
+        <button type="button" class="icon-btn" data-close-modal="api-config-modal" aria-label="Tutup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="modal-desc">
+        Masukkan URL Web App Google Apps Script (<code>/exec</code>) yang telah di-deploy. Autentikasi &amp; hak akses tetap divalidasi di server.
+      </p>
+      <div class="field-group">
+        <label for="api-url-input">URL Google Apps Script Web App</label>
+        <input id="api-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+      </div>
+      <div id="api-config-feedback" class="alert hidden"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close-modal="api-config-modal">Batal</button>
+        <button type="button" id="save-api-url-btn" class="btn btn-primary">Simpan Endpoint</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINT REPORT PREVIEW MODAL -->
+  <div id="print-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="print-modal-title">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="print-modal-title">Preview Laporan Harian (A4)</h2>
+          <p class="modal-desc">Siap cetak langsung atau simpan sebagai PDF (sidebar &amp; tombol otomatis tidak ikut dicetak).</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="print-modal" aria-label="Tutup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="form-grid" style="align-items:end;">
+        <div class="field-group">
+          <label for="print-date-input">Tanggal Laporan</label>
+          <input type="date" id="print-date-input" />
+        </div>
+        <div class="field-group" id="print-scope-group">
+          <label for="print-scope-select">Cakupan Laporan</label>
+          <select id="print-scope-select">
+            <option value="STORE">Seluruh Toko</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="print-orient-select">Orientasi Kertas</label>
+          <select id="print-orient-select">
+            <option value="portrait">A4 Portrait</option>
+            <option value="landscape">A4 Landscape</option>
+          </select>
+        </div>
+        <button type="button" id="print-load-btn" class="btn btn-secondary">Muat Preview</button>
+      </div>
+      <div id="print-modal-error" class="alert alert-error hidden"></div>
+      <div id="print-modal-preview"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-close-modal="print-modal">Tutup</button>
+        <button type="button" id="print-execute-btn" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+          <span>Cetak / Save as PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL (Realty Hub 3-Zone Layout) -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- UNIFIED TOP BAR (spans full width like Realty Hub) -->
+    <header class="topbar">
+      <div class="topbar-brand-slot">
+        <button type="button" id="mobile-menu-btn" class="icon-pill-btn mobile-only" aria-label="Buka menu">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" x2="21" y1="6" y2="6"/><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="18" y2="18"/></svg>
+        </button>
+        <div class="brand-mark brand-mark-sm" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-label="Logo Apple">
+            <path d="M16.5 12.1c0-1.8 1.5-2.7 1.6-2.8-.9-1.3-2.2-1.5-2.7-1.5-1.2-.1-2.3.7-2.9.7-.6 0-1.5-.7-2.5-.7-1.3 0-2.5.8-3.2 1.9-1.4 2.3-.3 5.7 1 7.6.7.9 1.4 1.9 2.4 1.9 1 0 1.4-.6 2.5-.6 1.2 0 1.5.6 2.6.6 1.1 0 1.7-.9 2.3-1.9.7-1.1 1-2.1 1-2.2-.1 0-2.1-.8-2.1-3zM14.8 6.6c.5-.6.8-1.4.7-2.2-.7 0-1.6.5-2.1 1.1-.5.5-.9 1.3-.8 2.1.8.1 1.7-.4 2.2-1z"/>
+          </svg>
+        </div>
+        <span class="topbar-brand-name">iBox Gianyar</span>
+      </div>
+
+      <div class="topbar-search-wrap desktop-only">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="global-search-input" type="search" placeholder="Cari ERO, kategori, atau filter data..." autocomplete="off" />
+        <button type="button" id="toggle-filter-drawer-btn" class="search-filter-trigger" title="Filter Lanjutan" aria-label="Filter lanjutan">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="7" x2="17" y1="12" y2="12"/><line x1="10" x2="14" y1="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" id="topbar-calendar-btn" class="topbar-action-pill" title="Filter tanggal dashboard" aria-label="Pilih tanggal dashboard" aria-haspopup="dialog" aria-expanded="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          <span id="topbar-calendar-label">Kalender</span>
+        </button>
+        <button type="button" id="export-view-btn" class="topbar-action-pill" title="Unduh data halaman aktif" aria-label="Unduh data halaman aktif" aria-haspopup="menu" aria-expanded="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          <span>Unduh</span>
+        </button>
+        <button type="button" id="anomaly-bell-btn" class="icon-pill-btn admin-only" aria-label="Notifikasi kualitas data" title="Peringatan Kualitas Data">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span id="anomaly-badge-count" class="notif-dot hidden">0</span>
+        </button>
+        <button type="button" id="refresh-btn" class="icon-pill-btn" aria-label="Refresh data" title="Refresh Manual">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
+        <button type="button" class="icon-pill-btn theme-toggle-btn" aria-label="Ganti tema gelap atau terang" title="Tema Gelap / Terang">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <div class="integration-dots desktop-only" title="Device · ACC · Bolttech">
+          <span class="int-dot" style="background:#89d6cd;color:#0f3a35;">D</span>
+          <span class="int-dot" style="background:#dbf29e;color:#283b07;">A</span>
+          <span class="int-dot" style="background:#f4b5be;color:#4a171f;">B</span>
+        </div>
+      </div>
+      <div id="export-view-menu" class="export-view-menu hidden" role="menu" aria-label="Format unduhan halaman aktif">
+        <button type="button" role="menuitem" data-export-format="pdf">PDF / Cetak A4</button>
+        <button type="button" role="menuitem" data-export-format="doc">Microsoft Word (.doc)</button>
+        <button type="button" role="menuitem" data-export-format="csv">CSV / Excel</button>
+      </div>
+      <div id="topbar-calendar-popover" class="topbar-calendar-popover hidden" role="dialog" aria-label="Pilih tanggal dashboard">
+        <div class="calendar-popover-head">
+          <div>
+            <strong>Pilih Tanggal</strong>
+            <span>Data dashboard akan difilter pada tanggal ini</span>
+          </div>
+          <button type="button" id="close-topbar-calendar-btn" class="icon-btn" aria-label="Tutup kalender">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="calendar-popover-body">
+          <input type="date" id="topbar-calendar-date" aria-label="Tanggal dashboard" />
+          <button type="button" id="apply-topbar-calendar-btn" class="btn btn-primary btn-sm">Terapkan</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="shell-body">
+      <!-- ZONE 1: PALE MINT SIDEBAR (Menu + Collapse + Floating White Bottom Dock) -->
+      <aside id="sidebar" class="sidebar" aria-label="Navigasi Dashboard">
+        <div id="sidebar-resize-handle" class="sidebar-resize-handle desktop-only" title="Tarik untuk mengubah lebar sidebar"></div>
+
+        <div class="sidebar-section-head">
+          <span class="nav-label">Menu</span>
+          <button type="button" id="sidebar-collapse-btn" class="sidebar-toggle-inline desktop-only" aria-label="Tutup sidebar" aria-controls="sidebar" aria-expanded="true" title="Tutup sidebar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect width="18" height="18" x="3" y="3" rx="3"/><line x1="9" x2="9" y1="3" y2="21"/></svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav" id="sidebar-nav">
+          <div id="nav-active-indicator" class="nav-active-indicator" aria-hidden="true"></div>
+
+          <button type="button" class="nav-item admin-only" data-view="overview" data-tooltip="Dashboard">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg>
+            <span class="nav-label">Dashboard</span>
+          </button>
+
+          <button type="button" class="nav-item active" data-view="pencapaian" data-tooltip="Pencapaian Saya">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+            <span class="nav-label">Pencapaian Saya</span>
+          </button>
+
+          <div class="nav-group-label nav-label">Kategori &amp; Promo</div>
+
+          <button type="button" class="nav-item" data-view="promo" data-tooltip="Promo iBox">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><line x1="7" x2="7.01" y1="7" y2="7"/></svg>
+            <span class="nav-label">Promo iBox</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="acc" data-tooltip="Ranking ACC">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <span class="nav-label">Ranking ACC</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="bolttech" data-tooltip="Ranking Bolttech">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+            <span class="nav-label">Ranking Bolttech</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="operator" data-tooltip="Ranking Operator">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" x2="12.01" y1="20" y2="20"/></svg>
+            <span class="nav-label">Ranking Operator</span>
+          </button>
+
+          <div class="nav-group-label nav-label">Tim &amp; Toko</div>
+
+          <button type="button" class="nav-item" data-view="komunitas" data-tooltip="Komunitas ERO">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span class="nav-label">Komunitas ERO</span>
+          </button>
+
+          <button type="button" class="nav-item admin-only" data-view="admin-settings" data-tooltip="Pengaturan &amp; Akun">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            <span class="nav-label">Pengaturan &amp; Akun</span>
+          </button>
+        </nav>
+
+        <!-- Floating White Bottom User Dock (exact Realty Hub layout) -->
+        <div class="sidebar-dock-card">
+          <div class="dock-quick-icons">
+            <button type="button" id="dock-print-btn" class="dock-icon-btn" title="Cetak A4" aria-label="Cetak A4">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+            </button>
+            <button type="button" id="dock-cal-btn" class="dock-icon-btn" title="Kalender" aria-label="Kalender">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/></svg>
+            </button>
+            <button type="button" id="sidebar-refresh-btn" class="dock-icon-btn" title="Sinkronisasi live" aria-label="Sinkronisasi">
+              <span class="status-dot" id="sync-dot"></span>
+            </button>
+            <button type="button" class="dock-icon-btn theme-toggle-btn" title="Ganti tema" aria-label="Tema">
+              <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2"/></svg>
+            </button>
+          </div>
+          <div class="dock-live-caption" id="last-updated-text">Live · Belum dimuat</div>
+          <div class="dock-user-row">
+            <div class="user-avatar" id="user-avatar">IB</div>
+            <div class="dock-user-meta">
+              <div class="user-name" id="user-display-name">-</div>
+              <div class="user-role" id="user-role-badge">-</div>
+            </div>
+            <button type="button" id="logout-btn" class="dock-mini-btn logout-btn" data-tooltip="Keluar" title="Keluar" aria-label="Keluar">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ZONES 2 & 3: CENTER WORKSPACE + RIGHT LIVE FEED -->
+      <div class="main-area">
+        <div id="loading-bar" class="loading-bar hidden" aria-live="polite" aria-label="Memuat data">
+          <span class="loading-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+
+        <!-- HEADER ROW WITH TITLE + NOW ACTIVE AVATARS (exact Realty Hub alignment!) -->
+        <div class="workspace-top-row" id="hero-row">
+          <div class="wtr-left">
+            <h1 id="page-title" class="hero-title">My Activity</h1>
+            <p id="page-subtitle" class="hero-subtitle">Monitoring performa harian iBox Gianyar (X162).</p>
+          </div>
+          <div class="wtr-actions hero-actions">
+            <div id="online-ero-stack" class="online-ero-stack desktop-only"></div>
+            <div class="date-preset-pill">
+              <select id="date-preset-select" aria-label="Pilih rentang tanggal cepat">
+                <option value="ALL">Semua Periode</option>
+                <option value="TODAY">Tanggal Terbaru</option>
+                <option value="7D">7 Hari Terakhir</option>
+                <option value="30D">30 Hari Terakhir</option>
+                <option value="THIS_MONTH">Bulan Terbaru</option>
+                <option value="PREV_MONTH">Bulan Sebelumnya</option>
+                <option value="CUSTOM">Pilih Tanggal...</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLLAPSIBLE CONNECTED FILTER BAR -->
+        <section class="filter-bar hidden" id="filter-bar" aria-label="Filter Periode dan Data">
+          <div class="filter-group">
+            <label for="filter-year">Tahun</label>
+            <select id="filter-year"><option value="ALL">Semua Tahun</option></select>
+          </div>
+          <div class="filter-group">
+            <label for="filter-month">Bulan</label>
+            <select id="filter-month"><option value="ALL">Semua Bulan</option></select>
+          </div>
+          <div class="filter-group">
+            <label for="filter-date-start">Dari Tanggal</label>
+            <input type="date" id="filter-date-start" />
+          </div>
+          <div class="filter-group">
+            <label for="filter-date-end">Sampai</label>
+            <input type="date" id="filter-date-end" />
+          </div>
+          <div class="filter-group" id="filter-ero-group">
+            <label for="filter-ero">ERO</label>
+            <select id="filter-ero"><option value="ALL">Semua ERO</option></select>
+          </div>
+          <div class="filter-group">
+            <label for="filter-category">Kategori</label>
+            <select id="filter-category">
+              <option value="ALL">Semua Kategori</option>
+              <option value="DEVICE">DEVICE</option>
+              <option value="ACC">ACC</option>
+              <option value="BOLTECH">BOLTECH</option>
+              <option value="OPERATOR">OPERATOR</option>
+            </select>
+          </div>
+          <div class="filter-group filter-meta-group">
+            <label>VAT / PPN</label>
+            <span class="badge badge-neutral">Tidak tersedia</span>
+          </div>
+          <div class="filter-actions">
+            <label class="checkbox-inline admin-only">
+              <input type="checkbox" id="filter-exclude-anomalies" checked />
+              <span>Saring anomali</span>
+            </label>
+            <button type="button" id="reset-filters-btn" class="btn btn-secondary btn-sm">Reset</button>
+          </div>
+        </section>
+
+        <div id="global-error" class="alert alert-error hidden" role="alert"></div>
+        <div id="data-quality-banner" class="alert alert-warning hidden admin-only" role="status"></div>
+
+        <main id="content-area" class="content-area" tabindex="-1">
+          <div class="kpi-grid">
+            <div class="skeleton skel-card"></div>
+            <div class="skeleton skel-card"></div>
+            <div class="skeleton skel-card"></div>
+            <div class="skeleton skel-card"></div>
+          </div>
+          <div class="skeleton skel-panel"></div>
+        </main>
+
+        <footer class="app-footer">
+          <span>iBox Gianyar (Store X162) · Google Sheets Read-Only</span>
+          <span id="footer-coverage">Cakupan data: —</span>
+        </footer>
+      </div>
+    </div>
+
+    <!-- MOBILE BOTTOM BAR -->
+    <nav class="mobile-bottom-nav mobile-only" id="mobile-bottom-nav" aria-label="Navigasi Cepat Mobile">
+      <button type="button" class="mnav-item admin-only" data-view="overview">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="mnav-item active" data-view="pencapaian">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        <span>Capaian</span>
+      </button>
+      <button type="button" class="mnav-item" data-view="acc">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
+        <span>ACC</span>
+      </button>
+      <button type="button" class="mnav-item" data-view="bolttech">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+        <span>Bolttech</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- DEDICATED PRINT ROOT -->
+  <section id="print-report-root" aria-hidden="true"></section>
+
+  <!-- Modular scripts (cache-busted) -->
+  <script src="./js/config.js?v=20261229b" defer></script>
+  <script src="./js/utils.js?v=20261229d" defer></script>
+  <script src="./js/state.js?v=20261229b" defer></script>
+  <script src="./js/api.js?v=20261229b" defer></script>
+  <script src="./js/auth.js?v=20261229b" defer></script>
+  <script src="./js/charts.js?v=20261229b" defer></script>
+  <script src="./js/ui-widgets.js?v=20261229f" defer></script>
+  <script src="./js/app.js?v=20261229i" defer></script>
+  <script src="./js/ui-widgets.js?v=20261229f" defer></script>
+</body>
+</html>
